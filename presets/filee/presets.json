@@ -16758,6 +16758,7 @@
       },
       "upscale": {
         "enabled": false,
+        "model": "4x_NMKD-Superscale-SP_178000_G",
         "scale": 4
       },
       "output": {
@@ -24687,6 +24688,7 @@
         "to-ico",
         "half-size",
         "tool-image-edit",
+        "tool-upscale",
         "tool-hide"
       ],
       "backPresetIds": [
