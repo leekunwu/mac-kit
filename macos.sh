@@ -135,8 +135,9 @@ export_dock_items() {
   defaults export com.apple.dock "$plist" 2>/dev/null || { rm -f "$plist"; return; }
 
   i=0
-  while plutil -extract "persistent-apps.$i" xml1 -o /dev/null "$plist" 2>/dev/null; do
+  while [ "$i" -lt 200 ] && plutil -extract "persistent-apps.$i" xml1 -o /dev/null "$plist" 2>/dev/null; do
     type="$(extract "persistent-apps.$i.tile-type" "$plist")"
+    [ -z "$type" ] && break
 
     case "$type" in
       spacer-tile) echo "spacer" >> "$apps" ;;
@@ -156,7 +157,8 @@ export_dock_items() {
   done
 
   i=0
-  while plutil -extract "persistent-others.$i" xml1 -o /dev/null "$plist" 2>/dev/null; do
+  while [ "$i" -lt 200 ] && plutil -extract "persistent-others.$i" xml1 -o /dev/null "$plist" 2>/dev/null; do
+    [ -z "$(extract "persistent-others.$i.tile-type" "$plist")" ] && break
     url="$(extract "persistent-others.$i.tile-data.file-data._CFURLString" "$plist")"
 
     if [ -n "$url" ]; then
@@ -228,15 +230,18 @@ do_export() {
     echo "# macOS $(sw_vers -productVersion) · $(date '+%Y-%m-%d %H:%M')"
   } > "$dir/settings.tsv"
 
-  export_values "$dir/settings.tsv"
-  export_dock_items "$dir/dock-apps.txt" "$dir/dock-folders.txt"
   touch "$dir/dock-apps.txt" "$dir/dock-folders.txt"
+  note "1/3 설정값 읽는 중"
+  export_values "$dir/settings.tsv"
+  note "2/3 Dock 고정 앱 읽는 중"
+  export_dock_items "$dir/dock-apps.txt" "$dir/dock-folders.txt"
+  note "3/3 배경화면 확인 중 (권한 창이 뜨면 허용 또는 거부를 눌러 주세요)"
   export_wallpaper "$dir"
 
   rm -f "$dir.zip"
   ditto -c -k --keepParent "$dir" "$dir.zip"
 
-  say "완료"
+  say "완료 · 이 메시지가 나온 뒤에 압축 파일을 보내 주세요"
   echo "폴더: $dir"
   echo "압축: $dir.zip  ← 이 파일을 새 Mac으로 보내 주세요 (AirDrop 등)"
   [ -z "${MAC_KIT_EXPORT_DIR:-}" ] && open -R "$dir.zip" 2>/dev/null
