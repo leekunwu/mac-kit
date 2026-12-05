@@ -32,6 +32,14 @@
 			<string>moodycreation’s AirPods Pro</string>
 			<key>7EA1F779-21AD-433B-9578-7A5600000003</key>
 			<string>moodycreation Microphone</string>
+			<key>9C-A9-C5-1F-50-D5:input</key>
+			<string>Kunwu moodycreation Lee’s AirPods</string>
+			<key>9C-A9-C5-1F-50-D5:output</key>
+			<string>Kunwu moodycreation Lee’s AirPods</string>
+			<key>AC-1D-06-B0-9A-89:input</key>
+			<string>Kunwu moodycreation Lee’s AirPods Pro</string>
+			<key>AC-1D-06-B0-9A-89:output</key>
+			<string>Kunwu moodycreation Lee’s AirPods Pro</string>
 			<key>AppleUSBAudioEngine:IK Multimedia:ARC ON EAR:00002041000020500379:3</key>
 			<string>ARC ON EAR</string>
 			<key>BlackHole16ch_UID</key>
@@ -40,8 +48,12 @@
 			<string>BlackHole 2ch</string>
 			<key>BlackHole64ch_UID</key>
 			<string>BlackHole 64ch</string>
+			<key>BuiltInMicrophoneDevice</key>
+			<string>MacBook Pro Microphone</string>
 			<key>BuiltInSpeakerDevice</key>
-			<string>Mac Pro Speakers</string>
+			<string>MacBook Pro Speakers</string>
+			<key>C0BD944F-F1B6-41DF-89F4-29B3B67CC182-194605617041-screen</key>
+			<string>Living room TV</string>
 			<key>DABASPDevice_UID</key>
 			<string>Dolby Audio Bridge</string>
 			<key>Pro Tools Audio Bridge 16_UID</key>
@@ -60,11 +72,16 @@
 			<string>Pro Tools Aggregate I/O</string>
 			<key>com.rogueamoeba.Loopback::F7B72CD8-48A7-4098-BA9A-F8D98A3A7E7F</key>
 			<string>INTERNAL_MIX</string>
+			<key>com_uaudio_driver_UAD2AudioEngine:0</key>
+			<string>Universal Audio Thunderbolt</string>
 		</dict>
 		<key>audioPriorityInputEnabled</key>
 		<true/>
 		<key>audioPriorityInputUIDs</key>
 		<array>
+			<string>AC-1D-06-B0-9A-89:input</string>
+			<string>9C-A9-C5-1F-50-D5:input</string>
+			<string>BuiltInMicrophoneDevice</string>
 			<string>74-65-0C-3C-2F-83:input</string>
 			<string>7EA1F779-21AD-433B-9578-7A5600000003</string>
 			<string>BlackHole2ch_UID</string>
@@ -78,11 +95,15 @@
 			<string>Pro Tools Audio Bridge 32_UID</string>
 			<string>Pro Tools Audio Bridge 6_UID</string>
 			<string>Pro Tools Audio Bridge 64_UID</string>
+			<string>com_uaudio_driver_UAD2AudioEngine:0</string>
 		</array>
 		<key>audioPriorityOutputEnabled</key>
 		<true/>
 		<key>audioPriorityOutputUIDs</key>
 		<array>
+			<string>AC-1D-06-B0-9A-89:output</string>
+			<string>9C-A9-C5-1F-50-D5:output</string>
+			<string>C0BD944F-F1B6-41DF-89F4-29B3B67CC182-194605617041-screen</string>
 			<string>74-65-0C-3C-2F-83:output</string>
 			<string>AppleUSBAudioEngine:IK Multimedia:ARC ON EAR:00002041000020500379:3</string>
 			<string>BuiltInSpeakerDevice</string>
@@ -98,6 +119,7 @@
 			<string>Pro Tools Audio Bridge 32_UID</string>
 			<string>Pro Tools Audio Bridge 6_UID</string>
 			<string>Pro Tools Audio Bridge 64_UID</string>
+			<string>com_uaudio_driver_UAD2AudioEngine:0</string>
 		</array>
 		<key>autoCheckUpdates</key>
 		<true/>
@@ -129,7 +151,7 @@
 		<key>cameraPreviewShortcutEnabled</key>
 		<false/>
 		<key>clamshellPreferred</key>
-		<false/>
+		<true/>
 		<key>cleanerScheduleFrequency</key>
 		<string>weekly</string>
 		<key>cleanerScheduleHour</key>
@@ -212,8 +234,14 @@
 		<string>option:49</string>
 		<key>commandBarShortcutEnabled</key>
 		<true/>
-		<key>defaultDurationMinutes</key>
+		<key>ddcVolumeMaximum</key>
+		<integer>100</integer>
+		<key>ddcVolumeMinimum</key>
 		<integer>0</integer>
+		<key>ddcVolumeStep</key>
+		<real>6.25</real>
+		<key>defaultDurationMinutes</key>
+		<integer>60</integer>
 		<key>dimScreenOnLidClose</key>
 		<false/>
 		<key>diskEjectExcludedVolumes</key>
@@ -229,6 +257,10 @@
 		<key>displayBrightnessIncreaseShortcut</key>
 		<string>shift+command:24</string>
 		<key>displayBrightnessShortcutsEnabled</key>
+		<false/>
+		<key>displayVolumeEnabled</key>
+		<false/>
+		<key>displayVolumeKeysEnabled</key>
 		<false/>
 		<key>dockClickCycleWindows</key>
 		<false/>
@@ -394,6 +426,8 @@
 		<false/>
 		<key>featureAvailable.scrollInverter</key>
 		<false/>
+		<key>featureAvailable.scrollSpeed</key>
+		<false/>
 		<key>featureAvailable.scrollZoom</key>
 		<false/>
 		<key>featureAvailable.shelf</key>
@@ -470,6 +504,8 @@
 		<integer>5</integer>
 		<key>keepAwakePauseWhenLocked</key>
 		<false/>
+		<key>keepAwakePowerDisconnectDelaySeconds</key>
+		<integer>0</integer>
 		<key>keepAwakeRightClickToggle</key>
 		<false/>
 		<key>keepAwakeRunningAppBundleIDs</key>
@@ -503,7 +539,7 @@
 		<key>killProcessSortBy</key>
 		<string>cpu</string>
 		<key>lastUpdateIntroVersion</key>
-		<string>3.4.3</string>
+		<string>3.4.5</string>
 		<key>launchAtLoginWanted</key>
 		<true/>
 		<key>linearScrollEnabled</key>
@@ -545,7 +581,7 @@
 		<key>mediaImageQuality</key>
 		<real>0.71999999999999997</real>
 		<key>mediaImageRenamePattern</key>
-		<string></string>
+		<string>{name}-web</string>
 		<key>mediaImageResizeHeight</key>
 		<integer>1200</integer>
 		<key>mediaImageResizeKind</key>
@@ -646,6 +682,8 @@
 		<integer>70</integer>
 		<key>menuBarUsageBarNormalColor</key>
 		<string>#64D2FF</string>
+		<key>micMuteFollowCallApps</key>
+		<false/>
 		<key>micMuteMenuBarIndicator</key>
 		<true/>
 		<key>micMuteShortcut</key>
@@ -816,6 +854,8 @@
 		<true/>
 		<key>notchAgentsCopilot</key>
 		<true/>
+		<key>notchAgentsCursor</key>
+		<true/>
 		<key>notchAgentsDailyBudget</key>
 		<real>0.0</real>
 		<key>notchAgentsEnabled</key>
@@ -823,7 +863,7 @@
 		<key>notchAgentsFinishAlert</key>
 		<true/>
 		<key>notchAgentsFinishMinimum</key>
-		<real>60</real>
+		<real>0.0</real>
 		<key>notchAgentsHiddenCards</key>
 		<string></string>
 		<key>notchAgentsLimitAlert</key>
@@ -911,7 +951,7 @@
 		<key>notchHapticFeedback</key>
 		<true/>
 		<key>notchHiddenControls</key>
-		<string>brightness,commandBar,keepAwake,microphone,mixer,panel,recording,speedTest,keyboardLight</string>
+		<string>brightness,commandBar,keepAwake,keyboardLight,microphone,mixer,panel,recording,speedTest,timer</string>
 		<key>notchHiddenModules</key>
 		<string></string>
 		<key>notchHiddenShowsActivity</key>
@@ -937,7 +977,7 @@
 		<key>notchHoverInFullscreen</key>
 		<false/>
 		<key>notchIdleContent</key>
-		<string>none</string>
+		<string>agents</string>
 		<key>notchIncludeOtherPlayers</key>
 		<true/>
 		<key>notchInputSource</key>
@@ -953,19 +993,19 @@
 		<key>notchLiveEqualizer</key>
 		<true/>
 		<key>notchLockScreen</key>
-		<false/>
+		<true/>
 		<key>notchLockSounds</key>
-		<false/>
+		<true/>
 		<key>notchLowBatteryEarly</key>
-		<false/>
+		<true/>
 		<key>notchLowBatteryEarlyThreshold</key>
-		<integer>20</integer>
+		<integer>30</integer>
 		<key>notchLowBatteryMenuBar</key>
 		<true/>
 		<key>notchLowBatteryThreshold</key>
-		<integer>10</integer>
+		<integer>15</integer>
 		<key>notchLowBatteryTint</key>
-		<false/>
+		<true/>
 		<key>notchLyricsEnabled</key>
 		<true/>
 		<key>notchLyricsOnline</key>
@@ -1005,7 +1045,7 @@
 		<key>notchOutlineEnabled</key>
 		<false/>
 		<key>notchPomodoroFocusMinutes</key>
-		<integer>25</integer>
+		<integer>28</integer>
 		<key>notchPomodoroLongBreakInterval</key>
 		<integer>4</integer>
 		<key>notchPomodoroLongBreakMinutes</key>
@@ -1030,8 +1070,10 @@
 		MDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDQiLCJsYWJlbCI6
 		IuuplOuqqCIsInNpZGUiOiJyaWdodCJ9LHsiYWN0aW9uSUQiOiJub3RpZmlj
 		YXRpb25zIiwiaWQiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAw
-		MDAwMDUiLCJsYWJlbCI6IiIsInNpZGUiOiJib3R0b20ifV0sInZlcnNpb24i
-		OjF9
+		MDAwMDUiLCJsYWJlbCI6IiIsInNpZGUiOiJib3R0b20ifSx7ImFjdGlvbklE
+		IjoiYWdlbnRzIiwiaWQiOiI0NjdDN0RBQi1DQjJBLTQ5MjgtOTc1My00RDBF
+		RDE1NEYzRjYiLCJsYWJlbCI6IiIsInNpZGUiOiJib3R0b20ifV0sInZlcnNp
+		b24iOjF9
 		</data>
 		<key>notchQuickPanel</key>
 		<true/>
@@ -1058,7 +1100,7 @@
 		<key>notchTimerEnabled</key>
 		<true/>
 		<key>notchTimerMinutes</key>
-		<integer>19</integer>
+		<integer>38</integer>
 		<key>notchTimerMode</key>
 		<string>timer</string>
 		<key>notchTimerSoundEnabled</key>
@@ -1066,7 +1108,7 @@
 		<key>notchTrackChange</key>
 		<true/>
 		<key>notchTranslucentBackground</key>
-		<false/>
+		<true/>
 		<key>notchVolume</key>
 		<true/>
 		<key>notchWatchCondition</key>
@@ -1092,11 +1134,11 @@
 		<key>panelControlDockPreview</key>
 		<true/>
 		<key>panelControlFilesExpanded</key>
-		<false/>
+		<true/>
 		<key>panelControlFocusFollowsMouse</key>
 		<true/>
 		<key>panelControlInputExpanded</key>
-		<false/>
+		<true/>
 		<key>panelControlKeyDebounce</key>
 		<true/>
 		<key>panelControlLinearScroll</key>
@@ -1118,6 +1160,8 @@
 		<key>panelControlRadialMenu</key>
 		<true/>
 		<key>panelControlShelf</key>
+		<true/>
+		<key>panelControlSmoothScroll</key>
 		<true/>
 		<key>panelControlSpacesOrder</key>
 		<true/>
@@ -1282,27 +1326,27 @@
 		<string>off</string>
 		<key>radialMenuProfiles</key>
 		<data>
-		W3siY29sb3IiOiJhY2NlbnQiLCJuYW1lIjoiIiwidHJhY2twYWRUYXAiOmZh
-		bHNlLCJpdGVtcyI6W3sicGF5bG9hZCI6InBsYXlQYXVzZSIsImlkIjoiNTRF
-		NkFDNDItNDNCMy00RTdCLUI1QTUtNDkyREY4NzlCQzFBIiwia2luZCI6Im1l
-		ZGlhIiwiY2hpbGRyZW4iOltdLCJzeW1ib2xOYW1lIjoiIiwibmFtZSI6IiJ9
-		LHsiY2hpbGRyZW4iOltdLCJraW5kIjoibWVkaWEiLCJpZCI6IjcwNTdGODZC
-		LTdDOTItNDIzNi1CMkJCLThGMkYxRUZGQzNENiIsIm5hbWUiOiIiLCJzeW1i
-		b2xOYW1lIjoiIiwicGF5bG9hZCI6Im5leHRUcmFjayJ9LHsiY2hpbGRyZW4i
-		OltdLCJraW5kIjoiZmlsZSIsImlkIjoiMjIyNDY1MDAtOENCRi00OTc4LUJG
-		RkQtQTU3QzdDQTZCMzBCIiwibmFtZSI6IuuupOyngUlQIERyaXZlIiwic3lt
-		Ym9sTmFtZSI6ImZvbGRlci5maWxsIiwicGF5bG9hZCI6IlwvVXNlcnNcL3d1
-		XC9MaWJyYXJ5XC9DbG91ZFN0b3JhZ2VcL0dvb2dsZURyaXZlLWt1bnd1QGF1
-		ZGlvZ3V5cmVjb3Jkcy5jb21cL1NoYXJlZCBkcml2ZXNcL1tNSV0g4YSG4YWy
-		4YSM4YW14YaoIElQIn0seyJjaGlsZHJlbiI6W10sImtpbmQiOiJ0b29sIiwi
-		aWQiOiJENTExM0JFRC1FNzk1LTQ0OUEtQjNDNi1ENTA4NTE3MTJEN0QiLCJu
-		YW1lIjoiIiwic3ltYm9sTmFtZSI6IiIsInBheWxvYWQiOiJjb2xvclBpY2tl
-		ciJ9LHsiY2hpbGRyZW4iOltdLCJuYW1lIjoiIiwicGF5bG9hZCI6InByZXZp
-		b3VzVHJhY2siLCJraW5kIjoibWVkaWEiLCJpZCI6IjgxNDA3QjA4LTU0QjMt
-		NEQ0MC1CNTY1LUNDMEJFRDFBNTdDNiIsInN5bWJvbE5hbWUiOiIifV0sIm1v
-		dXNlQnV0dG9uIjoib2ZmIiwiaWQiOiIwQ0E3QjAwMi01M0FDLTREM0QtQTJD
-		NC0xRjFENUJBRTVGRUYiLCJwcmVzZXQiOiJnZW5lcmFsIiwic2hvcnRjdXQi
-		OiJvcHRpb24rY29tbWFuZDo3In1d
+		W3siaXRlbXMiOlt7ImtpbmQiOiJtZWRpYSIsImlkIjoiNTRFNkFDNDItNDNC
+		My00RTdCLUI1QTUtNDkyREY4NzlCQzFBIiwicGF5bG9hZCI6InBsYXlQYXVz
+		ZSIsImNoaWxkcmVuIjpbXSwic3ltYm9sTmFtZSI6IiIsIm5hbWUiOiIifSx7
+		ImtpbmQiOiJtZWRpYSIsImlkIjoiNzA1N0Y4NkItN0M5Mi00MjM2LUIyQkIt
+		OEYyRjFFRkZDM0Q2IiwicGF5bG9hZCI6Im5leHRUcmFjayIsImNoaWxkcmVu
+		IjpbXSwic3ltYm9sTmFtZSI6IiIsIm5hbWUiOiIifSx7ImtpbmQiOiJmaWxl
+		IiwiaWQiOiIyMjI0NjUwMC04Q0JGLTQ5NzgtQkZGRC1BNTdDN0NBNkIzMEIi
+		LCJwYXlsb2FkIjoiXC9Vc2Vyc1wvd3VcL0xpYnJhcnlcL0Nsb3VkU3RvcmFn
+		ZVwvR29vZ2xlRHJpdmUta3Vud3VAYXVkaW9ndXlyZWNvcmRzLmNvbVwvU2hh
+		cmVkIGRyaXZlc1wvW01JXSDhhIbhhbLhhIzhhbXhhqggSVAiLCJjaGlsZHJl
+		biI6W10sInN5bWJvbE5hbWUiOiJmb2xkZXIuZmlsbCIsIm5hbWUiOiLrrqTs
+		p4FJUCBEcml2ZSJ9LHsia2luZCI6InRvb2wiLCJpZCI6IkQ1MTEzQkVELUU3
+		OTUtNDQ5QS1CM0M2LUQ1MDg1MTcxMkQ3RCIsInBheWxvYWQiOiJjb2xvclBp
+		Y2tlciIsImNoaWxkcmVuIjpbXSwic3ltYm9sTmFtZSI6IiIsIm5hbWUiOiIi
+		fSx7ImtpbmQiOiJtZWRpYSIsImlkIjoiODE0MDdCMDgtNTRCMy00RDQwLUI1
+		NjUtQ0MwQkVEMUE1N0M2IiwicGF5bG9hZCI6InByZXZpb3VzVHJhY2siLCJj
+		aGlsZHJlbiI6W10sInN5bWJvbE5hbWUiOiIiLCJuYW1lIjoiIn1dLCJtb3Vz
+		ZUJ1dHRvbiI6Im9mZiIsInRyYWNrcGFkVGFwIjp0cnVlLCJpZCI6IjBDQTdC
+		MDAyLTUzQUMtNEQzRC1BMkM0LTFGMUQ1QkFFNUZFRiIsIm5hbWUiOiIiLCJw
+		cmVzZXQiOiJnZW5lcmFsIiwiY29sb3IiOiJncmFwaGl0ZSIsInNob3J0Y3V0
+		Ijoib3B0aW9uK2NvbW1hbmQ6NyJ9XQ==
 		</data>
 		<key>radialMenuShortcut</key>
 		<string>control+option+command:49</string>
@@ -1445,6 +1489,14 @@
 		<true/>
 		<key>screenshotSaveSubfolder</key>
 		<string></string>
+		<key>screenshotScrollingAutoScroll</key>
+		<true/>
+		<key>screenshotScrollingShortcut</key>
+		<string>control+option+shift+command:21</string>
+		<key>screenshotScrollingShortcutEnabled</key>
+		<false/>
+		<key>screenshotScrollingShowCaptureMenuOnShortcut</key>
+		<true/>
 		<key>screenshotSharingEnabled</key>
 		<true/>
 		<key>screenshotShortcut</key>
@@ -1472,7 +1524,7 @@
 		<key>screenshotWatermarkPresets</key>
 		<string>[]</string>
 		<key>screenshotWatermarkStyle</key>
-		<string>{"kind":"none","text":"","rotation":0,"color":"white","opacity":0.4,"size":0.3,"anchor":"bottomTrailing"}</string>
+		<string>{"text":"","anchor":"bottomTrailing","kind":"none","size":0.3,"opacity":0.4,"color":"white","rotation":0}</string>
 		<key>scrollHorizontalEnabled</key>
 		<false/>
 		<key>scrollHorizontalModifier</key>
@@ -1483,6 +1535,14 @@
 		<array/>
 		<key>scrollInverterHorizontalEnabled</key>
 		<false/>
+		<key>scrollSpeedEnabled</key>
+		<false/>
+		<key>scrollSpeedExceptions</key>
+		<array/>
+		<key>scrollSpeedModifier</key>
+		<string>option</string>
+		<key>scrollSpeedMultiplier</key>
+		<integer>3</integer>
 		<key>shelfAutomaticExclusions</key>
 		<array/>
 		<key>shelfClearOnClose</key>
@@ -1508,7 +1568,7 @@
 		<key>shelfShortcutEnabled</key>
 		<true/>
 		<key>showCountdownInMenuBar</key>
-		<false/>
+		<true/>
 		<key>showReleaseNotesBeforeUpdate</key>
 		<true/>
 		<key>smoothScrollCoast</key>
@@ -1546,7 +1606,7 @@
 		<key>superKeySource</key>
 		<string>capsLock</string>
 		<key>supportUpdateIntroVersion</key>
-		<string>3.4.3-support</string>
+		<string>3.4.5-support</string>
 		<key>switcherAllWindowsShortcut</key>
 		<string>option:48</string>
 		<key>switcherAllWindowsShortcutEnabled</key>
@@ -1563,6 +1623,8 @@
 		<false/>
 		<key>switcherIconRowMode</key>
 		<true/>
+		<key>switcherIgnoreHoverSelection</key>
+		<false/>
 		<key>switcherInstantSelection</key>
 		<true/>
 		<key>switcherMaxColumns</key>
@@ -1606,6 +1668,8 @@
 		<key>textSnippetsEnabled</key>
 		<false/>
 		<key>uninstallerCommandBarEnabled</key>
+		<false/>
+		<key>uninstallerWatchesTrash</key>
 		<false/>
 		<key>updateHighlightsSeenVersion</key>
 		<string>3.4.0</string>
@@ -1651,6 +1715,8 @@
 		<string></string>
 		<key>windowEdgeSnapEnabled</key>
 		<true/>
+		<key>windowEdgeSnapRestoreOnDrag</key>
+		<false/>
 		<key>windowEdgeSnapZoneActions</key>
 		<string></string>
 		<key>windowGestureEnabled</key>
@@ -1767,7 +1833,7 @@
 		<false/>
 	</dict>
 	<key>vorssaintBackupAppVersion</key>
-	<string>3.4.3</string>
+	<string>3.4.5</string>
 	<key>vorssaintBackupVersion</key>
 	<integer>1</integer>
 </dict>
