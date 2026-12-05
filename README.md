@@ -14,6 +14,20 @@
 github: { owner: "leekunwu", repo: "mac-kit", branch: "main" }
 ```
 
+## 원라인 설치
+페이지 하단에서 '원라인 · 프리셋 포함'을 고르고 명령을 복사해 터미널에 붙여넣습니다.
+
+```bash
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/leekunwu/mac-kit/main/setup.sh)" -- --presets steermouse,vorssaint steermouse vorssaint
+```
+
+`setup.sh`는 Homebrew가 없으면 공식 스크립트로 설치하고, 선택한 앱을 설치한 뒤(이미 설치된 앱은 건너뜀)
+프리셋 파일을 `~/Downloads/Mac Kit 프리셋/`에 내려받습니다. 설정 가져오기는 각 앱에서 직접 진행합니다.
+'brew만'을 고르면 기존처럼 `brew install --cask` 명령만 복사합니다.
+
+## 화면 테마
+오른쪽 위 버튼으로 자동(시스템 설정)·라이트·다크를 바꿉니다. 선택은 브라우저에 저장됩니다.
+
 ## 앱 추가
 `app.js`의 `groups`에 항목을 추가합니다. brew 앱은 `cask`, 링크는 `url`을 넣습니다.
 
