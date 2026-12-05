@@ -1,0 +1,12 @@
+app	/System/Applications/Apps.app
+app	/Applications/Google Chrome.app
+app	/Applications/Comet.app
+app	/Applications/Aside.app
+app	~/Applications/Chrome Apps.localized/Audioguys Music Tools.app
+app	/System/Applications/Calendar.app
+app	/System/Applications/Music.app
+app	/System/Applications/System Settings.app
+app	/System/Applications/TextEdit.app
+app	/Applications/ocenaudio.app
+app	/Applications/Universal Audio/UAD Console.app
+app	/Applications/Universal Audio/UAD Meter & Control Panel.app
