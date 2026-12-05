@@ -5,8 +5,8 @@ window.MAC_KIT = {
   // 커스텀 도메인 또는 로컬 확인 시 owner/repo를 입력하세요.
   // 토큰은 넣지 마세요.
   github: {
-    owner: "",
-    repo: "",
+    owner: "leekunwu",
+    repo: "mac-kit",
     branch: "main"
   },
 
@@ -15,6 +15,8 @@ window.MAC_KIT = {
   // - link: 다운로드·스토어 링크
   //
   // preset: presets/ 아래의 폴더 이름
+  //   폴더에 파일이 없으면 프리셋 영역은 화면에 나타나지 않습니다.
+  //   .txt 파일은 '수동 설정 안내'로 보고 내용을 바로 펼쳐 보여 줍니다.
   groups: [
     {
       category: "업무",
@@ -43,6 +45,52 @@ window.MAC_KIT = {
           cask: "libreoffice",
           preset: "libreoffice",
           icon: "https://www.libreoffice.org/favicon.ico"
+        },
+        {
+          name: "Obsidian",
+          cask: "obsidian",
+          preset: "obsidian",
+          icon: "https://obsidian.md/favicon.ico"
+        },
+        {
+          name: "Parsec",
+          cask: "parsec",
+          preset: "parsec",
+          icon: "https://parsec.app/favicon.ico",
+          note: "원격 접속"
+        }
+      ]
+    },
+    {
+      category: "AI",
+      type: "brew",
+      items: [
+        {
+          name: "Claude",
+          cask: "claude",
+          preset: "claude",
+          icon: "https://upload.wikimedia.org/wikipedia/commons/b/b0/Claude_AI_symbol.svg"
+        },
+        {
+          name: "Claude Code",
+          cask: "claude-code",
+          preset: "claude-code",
+          icon: "https://claude.com/favicon.ico",
+          note: "터미널 CLI"
+        },
+        {
+          name: "Paseo",
+          cask: "paseo",
+          preset: "paseo",
+          icon: "https://paseo.sh/favicon.ico",
+          note: "AI 코딩 에이전트 데몬"
+        },
+        {
+          name: "Aside",
+          cask: "aside",
+          preset: "aside",
+          icon: "https://aside.com/favicon.ico",
+          note: "AI 브라우저"
         }
       ]
     },
@@ -170,6 +218,12 @@ window.MAC_KIT = {
       type: "link",
       layout: "grid",
       items: [
+        {
+          name: "Claude",
+          url: "https://chromewebstore.google.com/detail/fcoeoabgfenejglbffodgkkbkcdhcgfn",
+          preset: "claude-in-chrome",
+          linkLabel: "스토어 ↗"
+        },
         {
           name: "Allow Copy +",
           url: "https://chromewebstore.google.com/detail/ajhbdcgfhlhhmocddefknjjkejcfpbnj",

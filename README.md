@@ -8,17 +8,24 @@
 3. 배포된 페이지에서 확인합니다.
 
 표준 `https://사용자명.github.io/mac-kit/` 주소에서는 저장소를 자동 인식합니다.
-커스텀 도메인·로컬 실행·다른 브랜치라면 index.html에서 다음 설정만 수정하세요.
+커스텀 도메인·로컬 실행·다른 브랜치라면 `app.js`의 `github` 설정을 수정하세요. (현재 `leekunwu/mac-kit`, `main`으로 지정되어 있습니다.)
 
 ```js
-const GITHUB = { owner: '깃허브사용자명', repo: 'mac-kit', branch: 'main' };
+github: { owner: "leekunwu", repo: "mac-kit", branch: "main" }
 ```
+
+## 앱 추가
+`app.js`의 `groups`에 항목을 추가합니다. brew 앱은 `cask`, 링크는 `url`을 넣습니다.
 
 API 키나 토큰은 넣지 않습니다. 공개 저장소만 지원합니다.
 
 ## 프리셋 추가 — HTML 수정 불필요
 `presets/앱-id/` 폴더에 실제 파일을 업로드하고 커밋하세요.
 페이지에서 '새로고침'을 누르거나 페이지를 다시 열면 표시됩니다.
+파일이 없는 앱에는 프리셋 영역이 나타나지 않습니다.
+
+앱이 설정 가져오기를 지원하지 않아 직접 설정해야 하면 `.txt` 파일로 올리세요.
+'수동 설정 안내'로 표시되고, 누르면 내용이 페이지에 바로 펼쳐집니다. (예: `presets/itsycal/Itsycal 설정.txt`)
 하위 폴더도 포함하며 파일명이 그대로 표시 이름이 됩니다.
 
 예:
@@ -33,17 +40,24 @@ presets/aldente/기본설정.실제확장자
 폴더별 파일 개수 제한은 앱에서 두지 않습니다. 숨김 파일·숨김 폴더는 표시하지 않습니다.
 GitHub API가 전체 목록을 잘라 반환하면 오류를 표시합니다.
 
-다운로드 링크는 GitHub Raw로 열립니다. 브라우저에 따라 즉시 다운로드 대신 파일이 열릴 수 있습니다.
-그 경우 저장 기능을 사용하세요. 실제 앱 설정 가져오기는 앱에서 직접 진행합니다.
+프리셋 파일을 누르면 GitHub Raw에서 받아 바로 다운로드합니다. 실패하면 새 탭에서 파일을 엽니다.
+실제 앱 설정 가져오기는 앱에서 직접 진행합니다.
 
 ## 폴더 목록
 - `presets/google-chrome/`
 - `presets/notion/`
 - `presets/google-drive/`
 - `presets/libreoffice/`
+- `presets/obsidian/`
+- `presets/parsec/`
+- `presets/claude/`
+- `presets/claude-code/`
+- `presets/paseo/`
+- `presets/aside/`
 - `presets/iina/`
 - `presets/splice/`
 - `presets/mediainfo/`
+- `presets/ocenaudio/`
 - `presets/localsend/`
 - `presets/keka/`
 - `presets/qlmarkdown/`
@@ -54,6 +68,7 @@ GitHub API가 전체 목록을 잘라 반환하면 오류를 표시합니다.
 - `presets/itsycal/`
 - `presets/catchtype/`
 - `presets/filee/`
+- `presets/claude-in-chrome/`
 - `presets/allow-copy-plus/`
 - `presets/rhwp/`
 - `presets/chrome-remote-desktop/`

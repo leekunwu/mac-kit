@@ -202,8 +202,71 @@
       margin-top: 3px;
     }
 
+    .presets {
+      margin: -4px 4px 8px;
+      font-size: 11px;
+      color: #a1a1aa;
+    }
+
+    .items .presets {
+      margin-left: 49px;
+    }
+
+    .preset-file {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      max-width: 100%;
+      padding: 3px 0;
+      background: none;
+      border: 0;
+      border-radius: 0;
+      color: #52525b;
+      font-size: 11px;
+      text-align: left;
+      overflow-wrap: anywhere;
+    }
+
+    .preset-file::before {
+      content: '⤓';
+      color: #a1a1aa;
+    }
+
+    .preset-file:hover {
+      background: none;
+      color: #18181b;
+      text-decoration: underline;
+    }
+
+    .preset-file[aria-busy="true"] {
+      opacity: .5;
+      cursor: progress;
+    }
+
+    .preset-guide {
+      margin: 4px 0 2px;
+      max-height: 160px;
+      font-size: 11px;
+      line-height: 1.6;
+      color: #3f3f46;
+    }
+
+    .category h2 button {
+      all: unset;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+
+    .category h2 button:hover {
+      color: #27272a;
+    }
+
+    .category h2 button:focus-visible {
+      outline: 2px solid #818cf8;
+    }
+
     details {
-      margin: 0 4px 7px 49px;
+      margin: 0;
       font-size: 10px;
       color: #a1a1aa;
     }
@@ -431,9 +494,8 @@
         height: 25px;
       }
 
-      details {
+      .items .presets {
         margin-left: 33px;
-        font-size: 9px;
       }
 
       .text small {
@@ -468,10 +530,10 @@
     </header>
 
     <h1>앱 설치</h1>
-    <p class="intro">선택 → 명령 복사 → 터미널 실행</p>
+    <p class="intro">선택 → 명령 복사 → 터미널 실행 · 카테고리 이름을 누르면 묶음 선택</p>
 
     <div class="toolbar">
-      <span class="muted" id="app-total">Homebrew · 17개</span>
+      <span class="muted" id="app-total">Homebrew</span>
 
       <div>
         <button id="all" type="button">전체 선택</button>
@@ -482,7 +544,7 @@
     <div id="app-categories"></div>
 
     <p class="preset-status" id="preset-status">프리셋 확인 중</p>
-    <p class="note">라이선스·API 키는 업로드하지 마세요.</p>
+    <p class="note">⤓ 표시는 앱 설정 프리셋 파일입니다. 누르면 바로 다운로드됩니다. 라이선스·API 키는 업로드하지 마세요.</p>
 
     <noscript>
       <p class="note">
@@ -547,6 +609,8 @@
       const checkboxInputs = [];
       const presetSlots = [];
 
+      const STORAGE_KEY = "mac-kit:selected";
+
       let presetsLoading = false;
       let toastTimer;
 
@@ -586,28 +650,16 @@
       }
 
       function createPresetSlot(preset, name) {
-        const details = document.createElement("details");
-        details.dataset.presets = preset;
-
-        const summary = document.createElement("summary");
-        summary.setAttribute("aria-label", name + " 프리셋");
-        summary.append(document.createTextNode("프리셋 "));
-
-        const count = createElement("span", "", "0");
-        summary.append(count);
-
-        const content = document.createDocumentFragment();
-        content.append(createElement("p", "", "등록된 파일 없음"));
-
-        details.append(summary, content);
+        const container = createElement("div", "presets");
+        container.hidden = true;
 
         presetSlots.push({
-          element: details,
-          count,
-          preset
+          element: container,
+          preset,
+          name
         });
 
-        return details;
+        return container;
       }
 
       function createAppVisual(app) {
@@ -709,16 +761,32 @@
 
         groups.forEach(group => {
           const section = createElement("section", "category");
-          const heading = createElement("h2", "", group.category);
+          const heading = createElement("h2");
           const items = document.createElement("div");
 
           if (group.type === "brew") {
             items.className = "items";
 
-            group.items.forEach(app => {
-              items.append(createBrewApp(app));
+            const groupInputs = group.items.map(app => {
+              const wrapper = createBrewApp(app);
+              items.append(wrapper);
+              return wrapper.querySelector("input");
             });
+
+            const toggle = createElement("button", "", group.category);
+            toggle.type = "button";
+            toggle.title = group.category + " 전체 선택/해제";
+            toggle.addEventListener("click", () => {
+              const allChecked = groupInputs.every(input => input.checked);
+              groupInputs.forEach(input => {
+                input.checked = !allChecked;
+              });
+              updateSelection();
+            });
+            heading.append(toggle);
           } else {
+            heading.textContent = group.category;
+
             if (group.layout === "grid") {
               items.className = "externals";
 
@@ -766,6 +834,26 @@
 
         elements.command.textContent =
           count ? buildCommand(selectedCasks) : "앱을 선택하세요.";
+
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(selectedCasks));
+        } catch {}
+      }
+
+      function restoreSelection() {
+        let saved = [];
+
+        try {
+          saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        } catch {}
+
+        if (!Array.isArray(saved)) {
+          return;
+        }
+
+        checkboxInputs.forEach(input => {
+          input.checked = saved.includes(input.value);
+        });
       }
 
       function setAllSelected(checked) {
@@ -825,20 +913,10 @@
         };
       }
 
-      function clearPresetSlot(slot, message) {
-        const summary = slot.element.querySelector("summary");
-
-        slot.count.textContent = "0";
-        slot.element.replaceChildren(summary);
-
-        if (message) {
-          slot.element.append(createElement("p", "", message));
-        }
-      }
-
-      function setAllPresetMessages(message) {
+      function hideAllPresetSlots() {
         presetSlots.forEach(slot => {
-          clearPresetSlot(slot, message);
+          slot.element.replaceChildren();
+          slot.element.hidden = true;
         });
       }
 
@@ -953,37 +1031,135 @@
         return fileMap;
       }
 
+      function buildRawFileUrl(github, path) {
+        return (
+          buildRawFileBaseUrl(github) +
+          path.split("/").map(encodeURIComponent).join("/")
+        );
+      }
+
+      async function fetchPresetBlob(url) {
+        const response = await fetch(url, { cache: "no-store" });
+
+        if (!response.ok) {
+          throw new Error(String(response.status));
+        }
+
+        return response.blob();
+      }
+
+      // GitHub Raw는 다른 도메인이라 <a download>가 무시됩니다.
+      // 파일을 받아 Blob으로 바꾼 뒤 저장하므로 클릭 즉시 다운로드됩니다.
+      async function downloadPreset(button, url, fileName) {
+        if (button.getAttribute("aria-busy") === "true") {
+          return;
+        }
+
+        button.setAttribute("aria-busy", "true");
+
+        try {
+          const blob = await fetchPresetBlob(url);
+          const objectUrl = URL.createObjectURL(
+            new Blob([blob], { type: "application/octet-stream" })
+          );
+
+          const link = document.createElement("a");
+          link.href = objectUrl;
+          link.download = fileName;
+          document.body.append(link);
+          link.click();
+          link.remove();
+
+          setTimeout(() => URL.revokeObjectURL(objectUrl), 10000);
+          showToast(fileName + " 다운로드");
+        } catch {
+          window.open(url, "_blank", "noopener");
+        } finally {
+          button.removeAttribute("aria-busy");
+        }
+      }
+
+      function createDownloadButton(github, file) {
+        const fileName = file.path.split("/").pop();
+        const button = createElement("button", "preset-file", file.name);
+
+        button.type = "button";
+        button.title = fileName + " 다운로드";
+        button.addEventListener("click", () => {
+          downloadPreset(button, buildRawFileUrl(github, file.path), fileName);
+        });
+
+        return button;
+      }
+
+      // .txt 프리셋은 앱이 가져오기를 지원하지 않아 직접 설정해야 하는 항목입니다.
+      function createGuide(github, file) {
+        const details = document.createElement("details");
+        const summary = createElement("summary", "", "수동 설정 안내");
+        const body = createElement("pre", "preset-guide", "불러오는 중");
+
+        details.append(summary, body);
+        details.addEventListener("toggle", async () => {
+          if (!details.open || details.dataset.loaded) {
+            return;
+          }
+
+          details.dataset.loaded = "1";
+
+          try {
+            const blob = await fetchPresetBlob(buildRawFileUrl(github, file.path));
+            body.textContent = (await blob.text()).trim();
+          } catch {
+            body.textContent = "내용을 불러오지 못했습니다";
+            delete details.dataset.loaded;
+          }
+        });
+
+        return details;
+      }
+
       function renderPresetFiles(fileMap, github) {
-        const baseUrl = buildRawFileBaseUrl(github);
         let total = 0;
 
         presetSlots.forEach(slot => {
           const files = fileMap.get(slot.preset) || [];
 
-          clearPresetSlot(
-            slot,
-            files.length ? "" : "등록된 파일 없음"
-          );
+          slot.element.replaceChildren();
+          slot.element.hidden = files.length === 0;
 
-          const fragment = document.createDocumentFragment();
+          if (!files.length) {
+            return;
+          }
 
-          files.forEach(file => {
-            const encodedPath = file.path
-              .split("/")
-              .map(encodeURIComponent)
-              .join("/");
+          const guides = files.filter(file => /\.txt$/i.test(file.path));
+          const downloads = files.filter(file => !guides.includes(file));
 
-            const link = createExternalLink(baseUrl + encodedPath);
+          if (downloads.length > 2) {
+            const details = document.createElement("details");
+            const summary = createElement(
+              "summary",
+              "",
+              "프리셋 " + downloads.length + "개"
+            );
 
-            link.textContent = file.name;
-            link.download = file.path.split("/").pop();
-            link.title = "파일 열기 · 다운로드";
+            details.append(summary);
+            downloads.forEach(file => {
+              const row = document.createElement("div");
+              row.append(createDownloadButton(github, file));
+              details.append(row);
+            });
+            slot.element.append(details);
+          } else {
+            downloads.forEach(file => {
+              const row = document.createElement("div");
+              row.append(createDownloadButton(github, file));
+              slot.element.append(row);
+            });
+          }
 
-            fragment.append(link);
+          guides.forEach(file => {
+            slot.element.append(createGuide(github, file));
           });
-
-          slot.element.append(fragment);
-          slot.count.textContent = String(files.length);
 
           total += files.length;
         });
@@ -1004,12 +1180,10 @@
           return;
         }
 
-        setAllPresetMessages("확인 중");
-
         const github = resolveGitHubConfig();
 
         if (!github.owner || !github.repo) {
-          setAllPresetMessages("GitHub Pages에서 확인");
+          hideAllPresetSlots();
 
           elements.presetStatus.textContent =
             "표준 GitHub Pages에서 자동 연결 · 로컬/커스텀 도메인은 GITHUB 설정 필요";
@@ -1027,7 +1201,7 @@
 
           elements.presetStatus.textContent = "프리셋 " + total + "개";
         } catch (error) {
-          setAllPresetMessages("목록을 불러오지 못했습니다");
+          hideAllPresetSlots();
 
           elements.presetStatus.textContent =
             error instanceof Error
@@ -1058,6 +1232,7 @@
       }
 
       renderGroups();
+      restoreSelection();
       bindEvents();
       updateSelection();
       loadPresets();
