@@ -10,8 +10,8 @@
 # 백업만:      ... -- backup
 # 되돌리기:    ... -- restore
 #
-# 대상: Dock(크기·확대·위치·자동 숨김·고정 앱·폴더)·핫코너, 화면 모양(다크 모드·강조 색상·아이콘 색조),
-#       배경화면, 손쉬운 사용(확대·커서 크기·투명도), 입력(트랙패드·마우스·키보드).
+# 대상: Dock(크기·확대·위치·자동 숨김·고정 앱·폴더)·핫코너, 화면 모양 값, 배경화면, 입력(트랙패드·마우스·키보드).
+# 손쉬운 사용은 내보내기만 하고, 적용 때는 값만 보여 줍니다(macOS가 쓰기를 막음).
 # 제외: 화면 배율, 앱 권한, Wi-Fi·키체인·iCloud·알림 등.
 
 set -u
@@ -370,11 +370,21 @@ tilde_to_home() {
 }
 
 apply_values() {
-  local file="$1" section domain key type value flag applied=0 failed=0
+  local file="$1" section domain key type value flag applied=0 failed=0 manual=() line
 
   while IFS="$TAB" read -r section domain key type value; do
     case "$section" in
-      dock | appearance | accessibility | input) ;;
+      dock | appearance | input) ;;
+      accessibility)
+        # macOS 27에서 com.apple.universalaccess 는 터미널(전체 디스크 접근 권한 포함)로도
+        # 쓰기가 거부되는 것을 확인했습니다. 값만 보여 주고 직접 설정하도록 안내합니다.
+        case "$key" in
+          closeViewScrollWheelToggle) manual+=("확대/축소 › 보조 키와 함께 스크롤 동작을 사용하여 확대/축소: $([ "$value" = 1 ] && echo 켬 || echo 끔)") ;;
+          mouseDriverCursorSize) manual+=("디스플레이 › 포인터 크기: $value (1 = 기본)") ;;
+          *) manual+=("$key = $value") ;;
+        esac
+        continue
+        ;;
       *) continue ;;
     esac
 
@@ -402,10 +412,13 @@ apply_values() {
   done < "$file"
 
   note "설정값 ${applied}개 적용"
+  [ "$failed" -gt 0 ] && note "실패 ${failed}개"
 
-  if [ "$failed" -gt 0 ]; then
-    note "실패 ${failed}개 · 손쉬운 사용 설정은 터미널에 '전체 디스크 접근 권한'이 필요할 수 있어요"
-    note "(시스템 설정 → 개인정보 보호 및 보안 → 전체 디스크 접근 권한 → 터미널 켜기 후 다시 실행)"
+  if [ ${#manual[@]} -gt 0 ]; then
+    note "손쉬운 사용은 자동 적용이 안 돼요. 시스템 설정 → 손쉬운 사용에서 직접 맞춰 주세요. 이전 Mac 값:"
+    for line in "${manual[@]}"; do
+      note "  · $line"
+    done
   fi
 }
 
@@ -559,7 +572,7 @@ do_apply() {
   rm -rf "$work"
 
   say "완료"
-  echo "다크 모드·강조 색상·키보드 반복 속도 등 일부는 로그아웃 후 다시 로그인하면 완전히 적용돼요."
+  echo "아이콘 스타일은 Dock에만 바로 반영돼요. 나머지 앱·런치패드는 시스템 설정 → 외관 → 아이콘 및 위젯 스타일에서 한 번 다시 골라 주세요."
   echo "되돌리기: /bin/bash -c \"\$(curl -fsSL https://raw.githubusercontent.com/$OWNER/$REPO/$BRANCH/macos.sh)\" -- restore"
 }
 
