@@ -3,9 +3,11 @@
 #
 # 이전 Mac에서 내보내기:
 #   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/leekunwu/mac-kit/main/macos.sh)" -- export
-# 새 Mac에 적용 (적용 전 현재 설정을 자동 백업):
+# 새 Mac에 적용 (적용 전 현재 설정을 자동 백업). 다운로드 폴더에 AirDrop으로 받은
+# 'Mac Kit 설정.zip'이 있으면 그것을, 없으면 GitHub presets/macos/ 를 씁니다:
 #   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/leekunwu/mac-kit/main/macos.sh)" -- apply
 # 미리보기만:  ... -- apply --dry-run
+# 백업만:      ... -- backup
 # 되돌리기:    ... -- restore
 #
 # 대상: Dock(크기·확대·위치·자동 숨김·고정 앱·폴더)·핫코너, 화면 모양(다크 모드·강조 색상·아이콘 색조),
@@ -268,20 +270,66 @@ fetch_source() {
   done
 }
 
+# 바꿀 수 있는 설정 묶음(도메인)을 통째로 .plist 파일로 저장합니다.
+# 적용할 때마다 날짜-시간 폴더가 새로 생기므로 이전 백업을 덮어쓰지 않습니다.
+BACKUP_DOMAINS="com.apple.dock NSGlobalDomain currentHost:NSGlobalDomain com.apple.universalaccess
+com.apple.AppleMultitouchTrackpad com.apple.driver.AppleBluetoothMultitouch.trackpad
+com.apple.AppleMultitouchMouse com.apple.driver.AppleBluetoothMultitouch.mouse"
+
 backup_current() {
-  local dir domain
+  local dir domain saved=0 skipped=""
 
   dir="$BACKUP_ROOT/$(date '+%Y%m%d-%H%M%S')"
   mkdir -p "$dir"
 
-  for domain in com.apple.dock NSGlobalDomain currentHost:NSGlobalDomain com.apple.universalaccess \
-    com.apple.AppleMultitouchTrackpad com.apple.driver.AppleBluetoothMultitouch.trackpad \
-    com.apple.AppleMultitouchMouse com.apple.driver.AppleBluetoothMultitouch.mouse; do
-    prefs export "$domain" "$dir/$domain.plist" 2>/dev/null || rm -f "$dir/$domain.plist"
+  for domain in $BACKUP_DOMAINS; do
+    if prefs export "$domain" "$dir/$domain.plist" 2>/dev/null; then
+      saved=$((saved + 1))
+    else
+      rm -f "$dir/$domain.plist"
+      skipped="$skipped $domain"
+    fi
   done
 
   current_wallpaper > "$dir/wallpaper.txt" 2>/dev/null
+
+  note "현재 설정 백업: $dir ($saved개 묶음)" >&2
+  [ -n "$skipped" ] && note "백업 못 함:$skipped (없거나 권한 부족 → 이 항목은 되돌리기 대상에서 빠짐)" >&2
+
   echo "$dir"
+}
+
+do_backup() {
+  say "현재 설정 백업"
+  backup_current >/dev/null
+  echo "되돌리기는 가장 최근 백업을 씁니다. 다른 백업: macos.sh restore \"폴더 경로\""
+}
+
+# AirDrop으로 받은 압축 파일(가장 최근 것)을 찾습니다. 같은 이름이 있으면 '... 2.zip'처럼 저장됩니다.
+find_local_zip() {
+  ls -t "$HOME/Downloads"/Mac\ Kit\ 설정*.zip 2>/dev/null | head -1
+}
+
+# 압축 파일 또는 폴더에서 settings.tsv 가 있는 폴더를 꺼냅니다.
+unpack_source() {
+  local from="$1" work="$2" found
+
+  if [ -d "$from" ]; then
+    found="$from"
+  elif [ -f "$from" ]; then
+    ditto -x -k "$from" "$work/unzipped" 2>/dev/null || { echo "압축을 풀지 못했습니다: $from" >&2; return 1; }
+    found="$(dirname "$(find "$work/unzipped" -name settings.tsv -not -path '*/__MACOSX/*' | head -1)")"
+  else
+    echo "파일이 없습니다: $from" >&2
+    return 1
+  fi
+
+  if [ ! -f "$found/settings.tsv" ]; then
+    echo "settings.tsv 를 찾지 못했습니다: $from" >&2
+    return 1
+  fi
+
+  printf '%s' "$found"
 }
 
 file_url() {
@@ -442,36 +490,47 @@ apply_wallpaper() {
     || note "배경화면 적용 실패 (System Events 권한 확인)"
 }
 
+# 설정 출처 우선순위
+#   1. --from 으로 지정한 압축 파일·폴더
+#   2. 다운로드 폴더의 'Mac Kit 설정*.zip' (AirDrop으로 받은 파일, 가장 최근 것)
+#   3. GitHub 저장소 presets/macos/  (--github 로 강제)
 do_apply() {
-  local source="" remote=1 work backup
+  local from="" use_github=0 remote=1 work source label
 
   while [ $# -gt 0 ]; do
     case "$1" in
       --dry-run) DRY_RUN=1 ;;
-      --from) source="${2:-}"; shift ;;
+      --from) from="${2:-}"; shift ;;
+      --github) use_github=1 ;;
     esac
     shift
   done
 
   work="$(mktemp -d)"
 
-  if [ -n "$source" ]; then
+  if [ -z "$from" ] && [ "$use_github" = 0 ]; then
+    from="$(find_local_zip)"
+  fi
+
+  if [ -n "$from" ]; then
     remote=0
-    source="${source%/}"
-    cp "$source/settings.tsv" "$work/" || { echo "settings.tsv 가 없습니다: $source" >&2; return 1; }
+    source="$(unpack_source "${from%/}" "$work")" || return 1
+    cp "$source/settings.tsv" "$work/"
     cp "$source/dock-apps.txt" "$work/" 2>/dev/null || : > "$work/dock-apps.txt"
     cp "$source/dock-folders.txt" "$work/" 2>/dev/null || : > "$work/dock-folders.txt"
+    label="$from"
   else
     source="$work"
     fetch_source "$work" || return 1
+    label="GitHub $OWNER/$REPO presets/macos"
   fi
 
   say "macOS 설정 적용$([ "$DRY_RUN" = 1 ] && echo ' (미리보기)')"
+  note "가져올 설정: $label"
   sed -n '2p' "$work/settings.tsv" | sed 's/^# /  내보낸 Mac: /'
 
   if [ "$DRY_RUN" = 0 ]; then
-    backup="$(backup_current)"
-    note "현재 설정 백업: $backup"
+    backup_current >/dev/null
   fi
 
   apply_values "$work/settings.tsv"
@@ -537,10 +596,11 @@ command="${1:-}"
 
 case "$command" in
   export) do_export ;;
+  backup) do_backup ;;
   apply) do_apply "$@" ;;
   restore) do_restore "$@" ;;
   *)
-    echo "사용법: macos.sh export | apply [--dry-run] [--from 폴더] | restore [백업 폴더]" >&2
+    echo "사용법: macos.sh export | apply [--dry-run] [--from 압축파일·폴더] [--github] | backup | restore [백업 폴더]" >&2
     exit 1
     ;;
 esac
