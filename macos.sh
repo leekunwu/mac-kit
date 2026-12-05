@@ -580,7 +580,7 @@ do_apply() {
 # 되돌리기
 # ---------------------------------------------------------------------------
 do_restore() {
-  local dir="${1:-}" file domain wallpaper
+  local dir="${1:-}" file domain wallpaper removed backup_keys key
 
   if [ -z "$dir" ]; then
     dir="$(ls -1d "$BACKUP_ROOT"/*/ 2>/dev/null | sort | tail -1)"
@@ -598,7 +598,22 @@ do_restore() {
   for file in "$dir"/*.plist; do
     [ -f "$file" ] || continue
     domain="$(basename "$file" .plist)"
-    prefs import "$domain" "$file" 2>/dev/null && note "복원: $domain" || note "복원 실패: $domain"
+
+    # import 는 백업에 있는 값만 덮어씁니다. 적용 때 새로 생긴 값(백업에 없는 키)은 먼저 지웁니다.
+    removed=0
+    backup_keys="$(defaults read "${file%.plist}" 2>/dev/null | sed -nE 's/^    ("([^"]+)"|([^ "=]+)) = .*/\2\3/p')"
+    while IFS= read -r key; do
+      [ -z "$key" ] && continue
+      if ! printf '%s\n' "$backup_keys" | grep -qxF -- "$key"; then
+        prefs delete "$domain" "$key" 2>/dev/null && removed=$((removed + 1))
+      fi
+    done <<< "$(list_keys "$domain")"
+
+    if prefs import "$domain" "$file" 2>/dev/null; then
+      note "복원: $domain (새로 생긴 값 ${removed}개 삭제)"
+    else
+      note "복원 실패: $domain"
+    fi
   done
 
   wallpaper="$(cat "$dir/wallpaper.txt" 2>/dev/null)"
