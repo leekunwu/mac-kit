@@ -484,6 +484,38 @@
       gap: 12px;
     }
 
+    .macos {
+      display: grid;
+      gap: 10px;
+    }
+
+    .macos label {
+      min-height: 0;
+    }
+
+    .macos-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-left: 49px;
+    }
+
+    .macos-actions button {
+      padding: 5px 9px;
+      font-size: 11px;
+    }
+
+    .macos-state {
+      margin: -6px 0 0 49px;
+      font-size: 11px;
+      color: var(--faint);
+    }
+
+    label:has(input:disabled) {
+      opacity: .45;
+      cursor: not-allowed;
+    }
+
     .dock-actions {
       display: flex;
       align-items: center;
@@ -751,6 +783,8 @@
       };
 
       const checkboxInputs = [];
+      let macosInput = null;
+      let macosState = null;
       const presetSlots = [];
 
       const STORAGE_KEY = "mac-kit:selected";
@@ -912,6 +946,93 @@
         return wrapper;
       }
 
+      function buildMacosCommand(action) {
+        const github = resolveGitHubConfig();
+
+        return (
+          '/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/' +
+          (github.owner || "leekunwu") + "/" +
+          (github.repo || "mac-kit") + "/" +
+          github.branch + '/macos.sh)" -- ' + action
+        );
+      }
+
+      async function copyText(text, message) {
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast(message);
+        } catch {
+          window.prompt("명령 복사", text);
+        }
+      }
+
+      function createMacosBlock() {
+        const block = createElement("div", "macos");
+        const label = document.createElement("label");
+
+        macosInput = document.createElement("input");
+        macosInput.type = "checkbox";
+        macosInput.disabled = true;
+
+        const visual = createElement("span", "visual");
+        const fallback = createElement("span", "fallback");
+        fallback.innerHTML = `
+          <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+            <rect height="13" rx="2" width="18" x="3" y="4"></rect>
+            <path d="M9 20h6M12 17v3"></path>
+          </svg>`;
+        const tick = createElement("span", "tick", "✓");
+        tick.setAttribute("aria-hidden", "true");
+        visual.append(fallback, tick);
+
+        const text = createElement("span", "text");
+        text.append(document.createTextNode("이전 Mac 설정 적용"));
+        text.append(createElement(
+          "small",
+          "",
+          "Dock·고정 앱·핫코너 · 화면 모양·배경화면 · 손쉬운 사용 · 트랙패드·마우스·키보드"
+        ));
+
+        label.append(macosInput, visual, text);
+
+        macosState = createElement("p", "macos-state", "내보낸 설정 확인 중");
+
+        const actions = createElement("div", "macos-actions");
+        const exportButton = createElement("button", "", "① 이전 Mac에서: 내보내기 명령 복사");
+        const restoreButton = createElement("button", "", "되돌리기 명령 복사");
+
+        exportButton.type = "button";
+        restoreButton.type = "button";
+
+        exportButton.addEventListener("click", () => {
+          copyText(buildMacosCommand("export"), "내보내기 명령 복사됨 · 이전 Mac 터미널에 붙여넣기");
+        });
+
+        restoreButton.addEventListener("click", () => {
+          copyText(buildMacosCommand("restore"), "되돌리기 명령 복사됨");
+        });
+
+        actions.append(exportButton, restoreButton);
+        block.append(label, macosState, actions);
+
+        return block;
+      }
+
+      function setMacosAvailable(available, message) {
+        if (!macosInput) {
+          return;
+        }
+
+        macosInput.disabled = !available;
+
+        if (!available) {
+          macosInput.checked = false;
+        }
+
+        macosState.textContent = message;
+        updateSelection();
+      }
+
       function renderGroups() {
         const fragment = document.createDocumentFragment();
 
@@ -920,7 +1041,10 @@
           const heading = createElement("h2");
           const items = document.createElement("div");
 
-          if (group.type === "brew") {
+          if (group.type === "macos") {
+            heading.textContent = group.category;
+            items.append(createMacosBlock());
+          } else if (group.type === "brew") {
             items.className = "items";
 
             const groupInputs = group.items.map(app => {
@@ -993,8 +1117,20 @@
       }
 
       function buildCommand(casks = getSelectedCasks()) {
+        const macos = isMacosSelected();
+
         if (commandMode === "brew") {
-          return "brew update && brew install --cask " + casks.join(" ");
+          const parts = [];
+
+          if (casks.length) {
+            parts.push("brew update && brew install --cask " + casks.join(" "));
+          }
+
+          if (macos) {
+            parts.push(buildMacosCommand("apply"));
+          }
+
+          return parts.join(" && ");
         }
 
         const presets = getSelectedPresets();
@@ -1002,6 +1138,10 @@
 
         if (presets.length) {
           args.push("--presets", presets.join(","));
+        }
+
+        if (macos) {
+          args.push("--macos");
         }
 
         return (
@@ -1059,9 +1199,13 @@
         applyTheme(THEMES[(index + 1) % THEMES.length][0]);
       }
 
+      function isMacosSelected() {
+        return Boolean(macosInput && macosInput.checked && !macosInput.disabled);
+      }
+
       function updateSelection() {
         const selectedCasks = getSelectedCasks();
-        const count = selectedCasks.length;
+        const count = selectedCasks.length + (isMacosSelected() ? 1 : 0);
 
         elements.count.textContent =
           count ? count + "개 선택" : "선택한 앱 없음";
@@ -1072,7 +1216,14 @@
           count ? buildCommand(selectedCasks) : "앱을 선택하세요.";
 
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(selectedCasks));
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify(
+              isMacosSelected() || (macosInput && macosInput.checked)
+                ? selectedCasks.concat("__macos")
+                : selectedCasks
+            )
+          );
         } catch {}
       }
 
@@ -1090,12 +1241,20 @@
         checkboxInputs.forEach(input => {
           input.checked = saved.includes(input.value);
         });
+
+        if (macosInput) {
+          macosInput.checked = saved.includes("__macos");
+        }
       }
 
       function setAllSelected(checked) {
         checkboxInputs.forEach(input => {
           input.checked = checked;
         });
+
+        if (macosInput && !macosInput.disabled) {
+          macosInput.checked = checked;
+        }
 
         updateSelection();
       }
@@ -1114,7 +1273,7 @@
       async function copyCommand() {
         const selectedCasks = getSelectedCasks();
 
-        if (!selectedCasks.length) {
+        if (!selectedCasks.length && !isMacosSelected()) {
           return;
         }
 
@@ -1436,12 +1595,23 @@
         try {
           const tree = await fetchPresetTree(github);
           const fileMap = indexPresetFiles(tree);
+          const hasMacos = tree.some(
+            file => file.path === "presets/macos/settings.tsv"
+          );
+
+          setMacosAvailable(
+            hasMacos,
+            hasMacos
+              ? "적용 전 현재 설정을 자동 백업 · 앱 설치 후 적용"
+              : "아직 내보낸 설정 없음 · ① 이전 Mac에서 내보내기 → 압축 파일 내용을 레포 presets/macos/ 에 올리면 켜져요"
+          );
           const total = renderPresetFiles(fileMap, github);
 
           elements.presetStatus.textContent = "프리셋 " + total + "개";
           updateSelection();
         } catch (error) {
           hideAllPresetSlots();
+          setMacosAvailable(false, "설정 확인 실패 · 새로고침");
 
           elements.presetStatus.textContent =
             error instanceof Error

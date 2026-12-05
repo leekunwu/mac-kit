@@ -25,6 +25,25 @@ github: { owner: "leekunwu", repo: "mac-kit", branch: "main" }
 프리셋 파일을 `~/Downloads/Mac Kit 프리셋/`에 내려받습니다. 설정 가져오기는 각 앱에서 직접 진행합니다.
 'brew만'을 고르면 기존처럼 `brew install --cask` 명령만 복사합니다.
 
+## macOS 설정 옮기기
+`macos.sh`로 이전 Mac의 설정을 새 Mac에 옮깁니다.
+
+- 대상: Dock(크기·확대·위치·자동 숨김·고정 앱·폴더)·핫코너, 화면 모양(다크 모드·강조 색상·아이콘·유리 색조), 배경화면, 손쉬운 사용(Option+스크롤 확대 등), 트랙패드·마우스·키보드
+- 제외: 화면 배율, 앱 권한, Wi-Fi·키체인·iCloud·알림
+
+1. 이전 Mac 터미널에서 내보내기 → `~/Downloads/Mac Kit 설정.zip`이 생깁니다.
+   ```bash
+   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/leekunwu/mac-kit/main/macos.sh)" -- export
+   ```
+2. 압축 파일 안의 `settings.tsv`, `dock-apps.txt`, `dock-folders.txt`, (있으면) 배경화면 이미지를 `presets/macos/`에 올립니다.
+   공개 저장소이므로 내용을 확인하세요. Dock 폴더 경로는 `~/` 형태로 저장됩니다.
+3. 페이지에서 '이전 Mac 설정 적용'을 고르면 원라인 명령에 `--macos`가 붙고, 앱 설치 뒤에 적용됩니다.
+   적용 전 현재 설정을 `~/Library/Application Support/Mac Kit/backups/`에 백업합니다.
+4. 되돌리기: `... macos.sh)" -- restore` · 미리보기: `... -- apply --dry-run`
+
+손쉬운 사용 설정이 적용되지 않으면 터미널에 '전체 디스크 접근 권한'을 주고 다시 실행하세요.
+다크 모드·강조 색상·키 반복 속도 등은 로그아웃 후 다시 로그인하면 완전히 적용됩니다.
+
 ## 화면 테마
 오른쪽 위 버튼으로 자동(시스템 설정)·라이트·다크를 바꿉니다. 선택은 브라우저에 저장됩니다.
 

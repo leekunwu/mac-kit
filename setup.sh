@@ -7,6 +7,7 @@
 # 1. Homebrew가 없으면 공식 설치 스크립트로 설치합니다.
 # 2. 인자로 받은 cask를 설치합니다. 이미 설치된 앱은 건너뜁니다.
 # 3. --presets 로 받은 폴더의 프리셋 파일을 ~/Downloads/Mac Kit 프리셋/ 에 내려받습니다.
+# 4. --macos 가 있으면 이전 Mac에서 내보낸 macOS 설정을 적용합니다. (macos.sh)
 #    실제 설정 가져오기는 각 앱에서 직접 진행합니다.
 
 set -u
@@ -18,11 +19,13 @@ DEST="${MAC_KIT_DEST:-$HOME/Downloads/Mac Kit 프리셋}"
 
 casks=()
 presets=""
+macos=0
 
 while [ $# -gt 0 ]; do
   case "$1" in
     --presets) presets="${2:-}"; shift 2 ;;
     --presets=*) presets="${1#*=}"; shift ;;
+    --macos) macos=1; shift ;;
     --) shift ;;
     *) casks+=("$1"); shift ;;
   esac
@@ -140,11 +143,24 @@ if [ -n "$presets" ]; then
   fi
 fi
 
+# --- macOS 설정 --------------------------------------------------------------
+# 앱 설치 뒤에 적용해야 Dock 고정 앱이 물음표로 남지 않습니다.
+macos_status=""
+
+if [ "$macos" = 1 ]; then
+  if /bin/bash -c "$(curl -fsSL "https://raw.githubusercontent.com/$OWNER/$REPO/$BRANCH/macos.sh")" -- apply; then
+    macos_status="적용됨 (되돌리기: macos.sh restore)"
+  else
+    macos_status="실패"
+  fi
+fi
+
 # --- 요약 --------------------------------------------------------------------
 say "완료"
 [ ${#installed[@]} -gt 0 ] && echo "설치: ${installed[*]}"
 [ ${#skipped[@]} -gt 0 ] && echo "이미 설치됨: ${skipped[*]}"
 [ ${#failed[@]} -gt 0 ] && echo "실패: ${failed[*]}"
+[ -n "$macos_status" ] && echo "macOS 설정: $macos_status"
 
 if [ "$downloaded" -gt 0 ]; then
   echo "프리셋 $downloaded개: $DEST"

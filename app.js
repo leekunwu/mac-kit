@@ -214,6 +214,10 @@ window.MAC_KIT = {
       ]
     },
     {
+      category: "macOS 설정",
+      type: "macos"
+    },
+    {
       category: "Chrome 확장",
       type: "link",
       layout: "grid",
