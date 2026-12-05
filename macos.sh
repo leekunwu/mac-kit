@@ -312,7 +312,8 @@ do_backup() {
 
 # AirDrop으로 받은 압축 파일(가장 최근 것)을 찾습니다. 같은 이름이 있으면 '... 2.zip'처럼 저장됩니다.
 find_local_zip() {
-  ls -t "$HOME/Downloads"/Mac\ Kit\ 설정*.zip 2>/dev/null | head -1
+  # AirDrop은 한글 파일명을 자모 분리형(NFD)으로 저장할 수 있어 영문 부분으로만 찾습니다.
+  ls -t "$HOME/Downloads"/Mac\ Kit*.zip 2>/dev/null | head -1
 }
 
 # 압축 파일 또는 폴더에서 settings.tsv 가 있는 폴더를 꺼냅니다.
