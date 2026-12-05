@@ -75,7 +75,7 @@ window.MAC_KIT = {
           name: "Claude Code",
           cask: "claude-code",
           preset: "claude-code",
-          icon: "https://claude.com/favicon.ico",
+          icon: "./icons/claude-code.svg",
           note: "터미널 CLI"
         },
         {

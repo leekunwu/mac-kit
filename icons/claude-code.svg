@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -1.5 12 12" shape-rendering="crispEdges">
+  <title>Claude Code</title>
+  <g fill="#D97757">
+    <rect x="1" y="0" width="10" height="7"/>
+    <rect x="0" y="3" width="1" height="2"/>
+    <rect x="11" y="3" width="1" height="2"/>
+    <rect x="2" y="7" width="1" height="2"/>
+    <rect x="4" y="7" width="1" height="2"/>
+    <rect x="7" y="7" width="1" height="2"/>
+    <rect x="9" y="7" width="1" height="2"/>
+  </g>
+  <g fill="#1F1E1D">
+    <rect x="3" y="2" width="1" height="2"/>
+    <rect x="8" y="2" width="1" height="2"/>
+  </g>
+</svg>
