@@ -105,7 +105,7 @@ export_values() {
     done <<< "$(list_keys "$domain")"
   done <<< "$RULES"
 
-  note "설정값 $count개"
+  note "설정값 ${count}개"
 }
 
 url_to_path() {
@@ -175,7 +175,7 @@ export_dock_items() {
   done
 
   rm -f "$plist"
-  note "Dock 고정 앱 $apps_count개 · 폴더 $others_count개"
+  note "Dock 고정 앱 ${apps_count}개 · 폴더 ${others_count}개"
 }
 
 current_wallpaper() {
@@ -298,7 +298,7 @@ backup_current() {
 
   current_wallpaper > "$dir/wallpaper.txt" 2>/dev/null
 
-  note "현재 설정 백업: $dir ($saved개 묶음)" >&2
+  note "현재 설정 백업: $dir (${saved}개 묶음)" >&2
   [ -n "$skipped" ] && note "백업 못 함:$skipped (없거나 권한 부족 → 이 항목은 되돌리기 대상에서 빠짐)" >&2
 
   echo "$dir"
@@ -393,10 +393,10 @@ apply_values() {
     fi
   done < "$file"
 
-  note "설정값 $applied개 적용"
+  note "설정값 ${applied}개 적용"
 
   if [ "$failed" -gt 0 ]; then
-    note "실패 $failed개 · 손쉬운 사용 설정은 터미널에 '전체 디스크 접근 권한'이 필요할 수 있어요"
+    note "실패 ${failed}개 · 손쉬운 사용 설정은 터미널에 '전체 디스크 접근 권한'이 필요할 수 있어요"
     note "(시스템 설정 → 개인정보 보호 및 보안 → 전체 디스크 접근 권한 → 터미널 켜기 후 다시 실행)"
   fi
 }
@@ -457,9 +457,9 @@ apply_dock_items() {
   done < "$folders"
 
   if [ "$missing" -gt 0 ]; then
-    note "Dock 고정 앱 $added개 적용 · 설치 안 된 앱 $missing개 제외"
+    note "Dock 고정 앱 ${added}개 적용 · 설치 안 된 앱 ${missing}개 제외"
   else
-    note "Dock 고정 앱 $added개 적용"
+    note "Dock 고정 앱 ${added}개 적용"
   fi
 }
 

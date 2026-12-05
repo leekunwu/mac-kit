@@ -163,7 +163,7 @@ say "완료"
 [ -n "$macos_status" ] && echo "macOS 설정: $macos_status"
 
 if [ "$downloaded" -gt 0 ]; then
-  echo "프리셋 $downloaded개: $DEST"
+  echo "프리셋 ${downloaded}개: $DEST"
   echo "각 앱에서 설정 가져오기를 진행하세요. .txt 파일은 직접 따라 설정하는 안내입니다."
   [ -z "${MAC_KIT_DEST:-}" ] && open "$DEST" 2>/dev/null
 fi
