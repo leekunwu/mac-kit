@@ -379,14 +379,21 @@ apply_values() {
     esac
 
     case "$type" in
-      boolean) flag=-bool ;;
+      boolean)
+        # defaults read 는 1/0 을 출력하지만 write 는 true/false 만 받습니다.
+        flag=-bool
+        case "$value" in
+          1) value=true ;;
+          0) value=false ;;
+        esac
+        ;;
       integer) flag=-int ;;
       float) flag=-float ;;
       string) flag=-string ;;
       *) continue ;;
     esac
 
-    if run prefs write "$domain" "$key" "$flag" "$value" 2>/dev/null; then
+    if run prefs write "$domain" "$key" "$flag" "$value" >/dev/null 2>&1; then
       applied=$((applied + 1))
     else
       failed=$((failed + 1))
@@ -501,13 +508,14 @@ apply_wallpaper() {
 #   2. 다운로드 폴더의 'Mac Kit 설정*.zip' (AirDrop으로 받은 파일, 가장 최근 것)
 #   3. GitHub 저장소 presets/macos/  (--github 로 강제)
 do_apply() {
-  local from="" use_github=0 remote=1 work source label
+  local from="" use_github=0 no_backup=0 remote=1 work source label
 
   while [ $# -gt 0 ]; do
     case "$1" in
       --dry-run) DRY_RUN=1 ;;
       --from) from="${2:-}"; shift ;;
       --github) use_github=1 ;;
+      --no-backup) no_backup=1 ;;
     esac
     shift
   done
@@ -535,7 +543,7 @@ do_apply() {
   note "가져올 설정: $label"
   sed -n '2p' "$work/settings.tsv" | sed 's/^# /  내보낸 Mac: /'
 
-  if [ "$DRY_RUN" = 0 ]; then
+  if [ "$DRY_RUN" = 0 ] && [ "$no_backup" = 0 ]; then
     backup_current >/dev/null
   fi
 
